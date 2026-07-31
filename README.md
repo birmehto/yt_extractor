@@ -47,7 +47,7 @@ dependency to your Dart `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  yt_extractor: ^1.0.0
+  yt_extractor: ^1.1.0
 ```
 
 Your `android/app/build.gradle.kts` needs JitPack and desugaring:
@@ -96,8 +96,10 @@ Future<void> main() async {
 }
 ```
 
-`init()` is idempotent — safe to call more than once. Other calls will fail
-with `PluginNotRegisteredException` if `init()` has not completed.
+`init()` is idempotent — safe to call more than once, and optional: the
+first extraction call initializes the native side automatically if you
+haven't. Call it early only if you want initialization on your own schedule
+(e.g. at app startup).
 
 ## Extracting a stream
 
@@ -118,8 +120,15 @@ final video = info.bestVideoStream;
 print('${audio?.averageBitrate} kbps -> ${audio?.url}');
 print('${video?.resolution} @ ${video?.fps}fps -> ${video?.url}');
 
-// Related videos, as SearchItems.
-final related = await extractor.getRelatedStreams(info.url);
+// Chapters/segments (e.g. song sections), when the extractor provides them.
+print(info.segments.map((s) => s.title));
+
+// Related videos. Two ways:
+// 1. Opt into the related rail on getStreamInfo (one extra network call):
+final infoWithRelated = await extractor.getStreamInfo(url, includeRelated: true);
+print(infoWithRelated.relatedStreams.length);
+// 2. Or fetch them separately, leaving the StreamInfo payload lean:
+final related = await extractor.getRelatedStreams(url);
 ```
 
 > **Signed URLs expire (~6h).** Don't persist them; re-extract

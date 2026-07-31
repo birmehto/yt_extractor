@@ -13,8 +13,10 @@ import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 /**
  * HTTP layer used by the NewPipe Extractor.
  *
- * Only HTTP 429 (rate limiting) is special-cased: the extractor expects a
- * [ReCaptchaException] so it can surface a captcha challenge to the caller.
+ * HTTP 429 (rate limiting) is surfaced as a [ReCaptchaException] so the
+ * extractor can report a captcha challenge, and HTTP 404 as a
+ * [NotFoundException] so callers get a typed "not found" error instead of
+ * a generic extraction failure.
  */
 object ExtractorDownloader : Downloader() {
     private val client = OkHttpClient.Builder()
@@ -40,6 +42,11 @@ object ExtractorDownloader : Downloader() {
             if (response.code == 429) {
                 throw ReCaptchaException("reCaptcha Challenge requested", request.url())
             }
+            if (response.code == 404) {
+                throw NotFoundException(
+                    "Resource not found (HTTP 404): ${request.url()}"
+                )
+            }
             val responseBody = response.body?.string()
             return Response(
                 response.code,
@@ -54,3 +61,6 @@ object ExtractorDownloader : Downloader() {
     private const val USER_AGENT =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
 }
+
+/** Thrown when the requested resource is missing (HTTP 404). */
+class NotFoundException(message: String) : Exception(message)

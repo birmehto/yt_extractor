@@ -48,10 +48,17 @@ class ExtractorSessions {
         return id
     }
 
-    fun require(sessionId: String): Session =
-        sessions[sessionId] ?: throw SessionExpiredException(
+    fun require(sessionId: String): Session {
+        val session = sessions[sessionId] ?: throw SessionExpiredException(
             "Session '$sessionId' has expired. Start a new request first."
         )
+        // Sliding expiry: an actively paginated session never times out.
+        sessions.replace(
+            sessionId,
+            session.copy(createdAt = System.currentTimeMillis())
+        )
+        return session
+    }
 
     fun requireInfoSession(sessionId: String): Session {
         val session = require(sessionId)

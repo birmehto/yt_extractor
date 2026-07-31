@@ -1,7 +1,8 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 
 /// Information about a NewPipe service (YouTube, SoundCloud, PeerTube, …).
-class StreamingServiceInfo {
+class StreamingServiceInfo extends Equatable {
   const StreamingServiceInfo({required this.id, this.name = '', this.url = ''});
 
   /// Numeric service id used by the native extractor.
@@ -21,15 +22,7 @@ class StreamingServiceInfo {
       );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StreamingServiceInfo &&
-          other.id == id &&
-          other.name == name &&
-          other.url == url;
-
-  @override
-  int get hashCode => Object.hash(id, name, url);
+  List<Object?> get props => [id, name, url];
 
   @override
   String toString() => 'StreamingServiceInfo(id: $id, name: $name, url: $url)';

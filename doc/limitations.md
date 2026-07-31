@@ -23,6 +23,19 @@ YouTube can challenge requests with a captcha, usually surfaced as a 429 and
 mapped to `ReCaptchaException`. The correct response is to back off and
 retry later. The plugin does not and cannot solve captchas.
 
+## HTTP 404s
+
+Missing resources (deleted/unavailable videos, invalid URLs) are surfaced
+as `NotFoundException` — the native HTTP layer maps HTTP 404 to that error
+instead of a generic extraction failure.
+
+## Playlist uploader names
+
+NewPipe 0.26+ resolves a playlist's uploader through its *owner renderer*,
+which some playlists (notably YouTube Music) don't expose. In those cases
+`PlaylistInfo.uploaderName` is `""` and the native side logs a benign debug
+message — the rest of the playlist still extracts normally.
+
 ## Extraction stability
 
 YouTube changes its inner pages from time to time. When that happens,

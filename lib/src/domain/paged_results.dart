@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'map_utils.dart';
 
 /// A page of paginated results tied to a native session.
@@ -6,7 +7,7 @@ import 'map_utils.dart';
 /// `YtExtractor.loadMoreComments` for comment sessions) to fetch the
 /// next page, and to `YtExtractor.dispose` to release the session
 /// early.
-class PagedResults<T> {
+class PagedResults<T> extends Equatable {
   const PagedResults({
     required this.sessionId,
     required this.items,
@@ -31,15 +32,7 @@ class PagedResults<T> {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PagedResults<T> &&
-          other.sessionId == sessionId &&
-          other.hasNext == hasNext &&
-          listEquals(other.items, items);
-
-  @override
-  int get hashCode => Object.hash(sessionId, hasNext, Object.hashAll(items));
+  List<Object?> get props => [sessionId, items, hasNext];
 
   @override
   String toString() =>

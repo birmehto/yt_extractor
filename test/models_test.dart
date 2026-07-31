@@ -290,6 +290,43 @@ void main() {
     });
   });
 
+  group('StreamSegment', () {
+    test('parses chapter fields', () {
+      final segment = StreamSegment.fromMap({
+        'title': 'Chorus',
+        'startTimeSeconds': 90,
+        'url': 'https://youtube.com/watch?v=x&t=90',
+        'previewUrl': 'https://i.ytimg.com/seg.jpg',
+        'channelName': 'Ed Sheeran',
+      });
+      expect(segment.title, 'Chorus');
+      expect(segment.startTimeSeconds, 90);
+      expect(segment.url, 'https://youtube.com/watch?v=x&t=90');
+      expect(segment.previewUrl, 'https://i.ytimg.com/seg.jpg');
+      expect(segment.channelName, 'Ed Sheeran');
+    });
+
+    test('defaults for sparse maps', () {
+      final segment = StreamSegment.fromMap(const {});
+      expect(segment.title, '');
+      expect(segment.startTimeSeconds, 0);
+      expect(segment.url, '');
+      expect(segment.previewUrl, '');
+      expect(segment.channelName, '');
+    });
+
+    test('value equality', () {
+      expect(
+        StreamSegment.fromMap({'title': 'Intro', 'startTimeSeconds': 0}),
+        StreamSegment.fromMap({'title': 'Intro', 'startTimeSeconds': 0}),
+      );
+      expect(
+        StreamSegment.fromMap({'title': 'Intro', 'startTimeSeconds': 0}),
+        isNot(StreamSegment.fromMap({'title': 'Intro', 'startTimeSeconds': 5})),
+      );
+    });
+  });
+
   group('StreamInfo', () {
     test('picks the best audio and video streams', () {
       final info = StreamInfo.fromMap({

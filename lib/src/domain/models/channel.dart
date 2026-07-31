@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 import 'yt_image.dart';
 import 'search_item.dart';
@@ -6,7 +7,7 @@ import 'search_item.dart';
 ///
 /// Use [url] with `YtExtractor.getChannelTab` to extract the tab's
 /// content.
-class ChannelTab {
+class ChannelTab extends Equatable {
   const ChannelTab({required this.id, required this.url});
 
   /// Stable tab identifier (e.g. `videos`, `shorts`, `streams`).
@@ -19,19 +20,14 @@ class ChannelTab {
       ChannelTab(id: asString(map['id']), url: asString(map['url']));
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChannelTab && other.id == id && other.url == url;
-
-  @override
-  int get hashCode => Object.hash(id, url);
+  List<Object?> get props => [id, url];
 
   @override
   String toString() => 'ChannelTab(id: $id, url: $url)';
 }
 
 /// A channel with its first page of content.
-class ChannelInfo {
+class ChannelInfo extends Equatable {
   const ChannelInfo({
     required this.name,
     required this.url,
@@ -85,37 +81,20 @@ class ChannelInfo {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChannelInfo &&
-          other.name == name &&
-          other.url == url &&
-          other.description == description &&
-          other.subscriberCount == subscriberCount &&
-          other.verified == verified &&
-          listEquals(other.avatars, avatars) &&
-          listEquals(other.banners, banners) &&
-          other.feedUrl == feedUrl &&
-          listEquals(other.tabs, tabs) &&
-          other.sessionId == sessionId &&
-          listEquals(other.items, items) &&
-          other.hasNext == hasNext;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     name,
     url,
     description,
     subscriberCount,
     verified,
-    Object.hashAll(avatars),
-    Object.hashAll(banners),
+    avatars,
+    banners,
     feedUrl,
-    Object.hashAll(tabs),
+    tabs,
     sessionId,
-    Object.hashAll(items),
+    items,
     hasNext,
-  );
+  ];
 
   @override
   String toString() => 'ChannelInfo(name: $name, url: $url)';

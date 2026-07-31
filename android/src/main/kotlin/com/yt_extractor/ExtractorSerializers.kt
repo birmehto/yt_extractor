@@ -10,6 +10,7 @@ import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
 import org.schabi.newpipe.extractor.playlist.PlaylistInfoItem
 import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import org.schabi.newpipe.extractor.stream.StreamSegment
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
 import org.schabi.newpipe.extractor.stream.VideoStream
 
@@ -35,6 +36,14 @@ internal object ExtractorSerializers {
         "content" to safe({ item.content.content }, ""),
         "urls" to safe({ item.urls.map { it.toString() } }, emptyList()),
         "urlTexts" to safe({ item.urlTexts.map { it.toString() } }, emptyList())
+    )
+
+    fun streamSegment(segment: StreamSegment): Map<String, Any?> = mapOf(
+        "title" to safeString { segment.title },
+        "startTimeSeconds" to segment.startTimeSeconds,
+        "url" to safeString { segment.url },
+        "previewUrl" to safeString { segment.previewUrl },
+        "channelName" to safeString { segment.channelName }
     )
 
     fun infoItem(item: InfoItem): Map<String, Any?> {

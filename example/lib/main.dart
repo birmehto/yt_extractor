@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'src/browse_screen.dart';
 import 'src/extractor.dart';
+import 'src/log.dart';
 import 'src/search_screen.dart';
 import 'src/stream_screen.dart';
 import 'widgets/section_header.dart';
@@ -71,13 +72,16 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _init() async {
     try {
+      Log.info('HomePage', 'initializing extractor');
       await extractor.init();
+      Log.info('HomePage', 'extractor ready');
       if (!mounted) return;
       setState(() {
         _status = 'Ready';
         _ready = true;
       });
     } catch (e) {
+      Log.error('HomePage', 'init failed', e);
       if (!mounted) return;
       setState(() => _status = 'Init failed: $e');
     }
@@ -85,6 +89,7 @@ class _HomePageState extends State<HomePage> {
 
   void _search(String query) {
     if (query.trim().isEmpty) return;
+    Log.debug('HomePage', 'searching for "$query"');
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SearchScreen(query: query.trim()),

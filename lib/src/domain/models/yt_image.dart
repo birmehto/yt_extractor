@@ -1,7 +1,8 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 
 /// A remote image with optional resolution metadata.
-class YtImage {
+class YtImage extends Equatable {
   const YtImage({
     required this.url,
     this.width = 0,
@@ -22,16 +23,7 @@ class YtImage {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is YtImage &&
-          other.url == url &&
-          other.width == width &&
-          other.height == height &&
-          other.resolutionLevel == resolutionLevel;
-
-  @override
-  int get hashCode => Object.hash(url, width, height, resolutionLevel);
+  List<Object?> get props => [url, width, height, resolutionLevel];
 
   @override
   String toString() => 'YtImage(url: $url, width: $width, height: $height)';

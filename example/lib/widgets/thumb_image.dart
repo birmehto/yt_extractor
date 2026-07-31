@@ -1,8 +1,12 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:yt_extractor/yt_extractor.dart';
 
-/// Loads a [YtImage] (or a bare URL) into an [Image.network] with
+/// Loads a [YtImage] (or a bare URL) into a cached network image with
 /// graceful loading and error states.
+///
+/// Uses [CachedNetworkImage] so thumbnails are decoded at display size and
+/// kept in a disk + memory cache, which keeps lists smooth while scrolling.
 class ThumbImage extends StatelessWidget {
   const ThumbImage({
     super.key,
@@ -22,29 +26,28 @@ class ThumbImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final source = image?.url ?? url ?? '';
+    final placeholder = const ColoredBox(color: Colors.black26);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final memCacheWidth = width.isFinite ? (width * dpr).round() : null;
+    final memCacheHeight = height.isFinite ? (height * dpr).round() : null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: SizedBox(
         width: width,
         height: height,
         child: source.isEmpty
-            ? const ColoredBox(color: Colors.black26)
-            : Image.network(
-                source,
+            ? placeholder
+            : CachedNetworkImage(
+                imageUrl: source,
                 width: width,
                 height: height,
                 fit: BoxFit.cover,
-                loadingBuilder: (context, child, progress) => progress == null
-                    ? child
-                    : const Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: Colors.black26),
+                memCacheWidth: memCacheWidth,
+                memCacheHeight: memCacheHeight,
+                placeholder: (_, _) => placeholder,
+                errorWidget: (_, _, _) => placeholder,
+                fadeInDuration: const Duration(milliseconds: 150),
+                fadeInCurve: Curves.easeOut,
               ),
       ),
     );

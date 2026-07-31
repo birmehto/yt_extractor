@@ -3,6 +3,7 @@ import 'package:yt_extractor/yt_extractor.dart';
 
 import '../widgets/section_header.dart';
 import 'extractor.dart';
+import 'log.dart';
 import 'result_screen.dart';
 
 /// Browse the supported services and their kiosks (Trending, Music, …).
@@ -33,7 +34,9 @@ class _BrowseScreenState extends State<BrowseScreen> {
       _error = null;
     });
     try {
+      Log.info('BrowseScreen', 'loading services');
       final services = await extractor.getServices();
+      Log.info('BrowseScreen', 'got ${services.length} services');
       if (!mounted) return;
       final serviceId =
           _serviceId ?? (services.isEmpty ? 0 : services.first.id);
@@ -44,6 +47,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
       });
       await _loadKiosks(serviceId);
     } catch (e) {
+      Log.error('BrowseScreen', 'load services failed', e);
       if (!mounted) return;
       setState(() {
         _loadingServices = false;
@@ -58,13 +62,16 @@ class _BrowseScreenState extends State<BrowseScreen> {
       _kiosks = const [];
     });
     try {
+      Log.debug('BrowseScreen', 'loading kiosks for service $serviceId');
       final kiosks = await extractor.getKiosks(serviceId: serviceId);
+      Log.debug('BrowseScreen', 'got ${kiosks.length} kiosks');
       if (!mounted) return;
       setState(() {
         _kiosks = kiosks;
         _loadingKiosks = false;
       });
     } catch (e) {
+      Log.error('BrowseScreen', 'load kiosks failed', e);
       if (!mounted) return;
       setState(() {
         _loadingKiosks = false;
@@ -77,6 +84,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
     final serviceId = _serviceId;
     if (serviceId == null) return;
     try {
+      Log.debug('BrowseScreen', 'opening kiosk ${kiosk.id}');
       final page = await extractor.getKiosk(kiosk.id, serviceId: serviceId);
       if (!mounted) return;
       Navigator.of(context).push(

@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 import 'yt_image.dart';
 
@@ -6,7 +7,7 @@ enum InfoType { stream, channel, playlist, live, unknown }
 
 /// A single item in search, channel, playlist, kiosk or related-streams
 /// results.
-class SearchItem {
+class SearchItem extends Equatable {
   const SearchItem({
     required this.infoType,
     required this.name,
@@ -75,28 +76,11 @@ class SearchItem {
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SearchItem &&
-          other.infoType == infoType &&
-          other.name == name &&
-          other.url == url &&
-          listEquals(other.thumbnails, thumbnails) &&
-          other.uploaderName == uploaderName &&
-          other.duration == duration &&
-          other.viewCount == viewCount &&
-          other.subscriberCount == subscriberCount &&
-          other.verified == verified &&
-          other.streamCount == streamCount &&
-          other.textualUploadDate == textualUploadDate &&
-          other.uploadDate == uploadDate;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     infoType,
     name,
     url,
-    Object.hashAll(thumbnails),
+    thumbnails,
     uploaderName,
     duration,
     viewCount,
@@ -105,7 +89,7 @@ class SearchItem {
     streamCount,
     textualUploadDate,
     uploadDate,
-  );
+  ];
 
   @override
   String toString() =>

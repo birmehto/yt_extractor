@@ -14,20 +14,6 @@ void main() {
     });
   });
 
-  group('listEquals', () {
-    test('treats identical lists as equal', () {
-      final list = [1, 2, 3];
-      expect(listEquals(list, list), isTrue);
-    });
-
-    test('compares element-wise', () {
-      expect(listEquals([1, 2], [1, 2]), isTrue);
-      expect(listEquals([1, 2], [2, 1]), isFalse);
-      expect(listEquals([1], [1, 2]), isFalse);
-      expect(listEquals([1, 2, 3], [1, 2]), isFalse);
-    });
-  });
-
   group('asString', () {
     test('returns strings unchanged', () {
       expect(asString('x'), 'x');

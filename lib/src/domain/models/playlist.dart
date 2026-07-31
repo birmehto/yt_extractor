@@ -1,9 +1,10 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 import 'yt_image.dart';
 import 'search_item.dart';
 
 /// A playlist with its first page of streams.
-class PlaylistInfo {
+class PlaylistInfo extends Equatable {
   const PlaylistInfo({
     required this.name,
     required this.url,
@@ -46,33 +47,18 @@ class PlaylistInfo {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PlaylistInfo &&
-          other.name == name &&
-          other.url == url &&
-          other.uploaderName == uploaderName &&
-          other.uploaderAvatar == uploaderAvatar &&
-          other.streamCount == streamCount &&
-          other.description == description &&
-          listEquals(other.thumbnails, thumbnails) &&
-          other.sessionId == sessionId &&
-          listEquals(other.items, items) &&
-          other.hasNext == hasNext;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     name,
     url,
     uploaderName,
     uploaderAvatar,
     streamCount,
     description,
-    Object.hashAll(thumbnails),
+    thumbnails,
     sessionId,
-    Object.hashAll(items),
+    items,
     hasNext,
-  );
+  ];
 
   @override
   String toString() => 'PlaylistInfo(name: $name, url: $url)';

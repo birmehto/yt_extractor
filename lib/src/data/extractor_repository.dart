@@ -70,10 +70,14 @@ class ExtractorRepository {
     ).map((e) => StreamingServiceInfo.fromMap(mapFrom(e))).toList();
   });
 
-  Future<StreamInfo> getStreamInfo(String url) => _execute(() async {
-    final result = await _client.invoke('getStreamInfo', {'url': url});
-    return StreamInfo.fromMap(_requireMap(result, 'getStreamInfo'));
-  });
+  Future<StreamInfo> getStreamInfo(String url, {bool includeRelated = false}) =>
+      _execute(() async {
+        final result = await _client.invoke('getStreamInfo', {
+          'url': url,
+          'includeRelated': includeRelated,
+        });
+        return StreamInfo.fromMap(_requireMap(result, 'getStreamInfo'));
+      });
 
   Future<List<SearchItem>> getRelatedStreams(String url) => _execute(() async {
     final result = await _client.invoke('getRelatedStreams', {'url': url});

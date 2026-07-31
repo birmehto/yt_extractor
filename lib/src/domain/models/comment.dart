@@ -1,7 +1,8 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 
 /// A single comment on a stream.
-class Comment {
+class Comment extends Equatable {
   const Comment({
     required this.id,
     required this.author,
@@ -72,27 +73,7 @@ class Comment {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Comment &&
-          other.id == id &&
-          other.author == author &&
-          other.authorAvatar == authorAvatar &&
-          other.commentText == commentText &&
-          other.likeCount == likeCount &&
-          other.textualLikeCount == textualLikeCount &&
-          other.textualPublishedTime == textualPublishedTime &&
-          other.commentDate == commentDate &&
-          other.isPinned == isPinned &&
-          other.isHeartedByUploader == isHeartedByUploader &&
-          other.isEdited == isEdited &&
-          other.isChannelOwner == isChannelOwner &&
-          other.isCreatorReply == isCreatorReply &&
-          other.isUploaderVerified == isUploaderVerified &&
-          other.replyCount == replyCount;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     id,
     author,
     authorAvatar,
@@ -108,7 +89,7 @@ class Comment {
     isCreatorReply,
     isUploaderVerified,
     replyCount,
-  );
+  ];
 
   @override
   String toString() => 'Comment(id: $id, author: $author, likes: $likeCount)';

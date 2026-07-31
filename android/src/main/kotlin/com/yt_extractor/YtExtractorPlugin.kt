@@ -50,6 +50,8 @@ class YtExtractorPlugin : FlutterPlugin, MethodCallHandler {
                 postResult { result.error(CODE_NETWORK, e.message, null) }
             } catch (e: SessionExpiredException) {
                 postResult { result.error(CODE_SESSION_EXPIRED, e.message, null) }
+            } catch (e: NotFoundException) {
+                postResult { result.error(CODE_NOT_FOUND, e.message, null) }
             } catch (e: IllegalArgumentException) {
                 postResult { result.error(CODE_INVALID_ARGUMENT, e.message, null) }
             } catch (e: ExtractionException) {
@@ -68,7 +70,10 @@ class YtExtractorPlugin : FlutterPlugin, MethodCallHandler {
         }
         "getServiceByUrl" -> ExtractorWorkers.serviceInfo(call.stringArg("url"))
         "getServices" -> ExtractorWorkers.services()
-        "getStreamInfo" -> ExtractorWorkers.streamInfo(call.stringArg("url"))
+        "getStreamInfo" -> ExtractorWorkers.streamInfo(
+            call.stringArg("url"),
+            call.boolOrNullArg("includeRelated") ?: false
+        )
         "getRelatedStreams" -> ExtractorWorkers.relatedStreams(call.stringArg("url"))
         "search" -> ExtractorWorkers.startSearch(
             sessions,
@@ -126,6 +131,8 @@ class YtExtractorPlugin : FlutterPlugin, MethodCallHandler {
             else -> null
         }
 
+    private fun MethodCall.boolOrNullArg(key: String): Boolean? = argument(key)
+
     companion object {
         private const val CHANNEL = "yt_extractor"
 
@@ -133,6 +140,7 @@ class YtExtractorPlugin : FlutterPlugin, MethodCallHandler {
         private const val CODE_RE_CAPTCHA = "re_captcha"
         private const val CODE_NETWORK = "network"
         private const val CODE_SESSION_EXPIRED = "session_expired"
+        private const val CODE_NOT_FOUND = "not_found"
         private const val CODE_INVALID_ARGUMENT = "invalid_argument"
         private const val CODE_EXTRACTION = "extraction"
 

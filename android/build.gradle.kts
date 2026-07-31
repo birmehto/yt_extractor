@@ -1,5 +1,5 @@
 group = "com.yt_extractor"
-version = "1.0.0"
+version = "1.1.0"
 
 buildscript {
     val kotlinVersion = "2.3.20"

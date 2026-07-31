@@ -90,6 +90,22 @@ Map<String, dynamic> _streamInfoMap() => {
       'urlTexts': ['x'],
     },
   ],
+  'segments': [
+    {
+      'title': 'Intro',
+      'startTimeSeconds': 0,
+      'url': 'https://youtube.com/watch?v=x&t=0',
+      'previewUrl': 'https://i.ytimg.com/seg.jpg',
+      'channelName': '',
+    },
+    {
+      'title': 'Chorus',
+      'startTimeSeconds': 90,
+      'url': 'https://youtube.com/watch?v=x&t=90',
+      'previewUrl': '',
+      'channelName': 'Ed Sheeran',
+    },
+  ],
   'relatedStreams': [_streamItem(name: 'Perfect')],
 };
 
@@ -222,6 +238,12 @@ void main() {
     await extractor.init();
   });
 
+  test('auto-initializes before the first extraction call', () async {
+    expect(handler.calls, isEmpty);
+    await extractor.getServices();
+    expect(handler.calls.first.method, 'init');
+  });
+
   test(
     'getServiceByUrl parses the native {id: int, name, url} shape',
     () async {
@@ -248,6 +270,10 @@ void main() {
     expect(info.subtitles.single.languageCode, 'en');
     expect(info.metaInfo.single.title, 'note');
     expect(info.relatedStreams.single.name, 'Perfect');
+    expect(info.segments.length, 2);
+    expect(info.segments[0].title, 'Intro');
+    expect(info.segments[0].startTimeSeconds, 0);
+    expect(info.segments.last.channelName, 'Ed Sheeran');
     expect(info.uploadDate, DateTime.fromMillisecondsSinceEpoch(1700000000000));
   });
 
@@ -366,10 +392,22 @@ void main() {
       });
     });
 
-    test('getStreamInfo sends the url', () async {
+    test('getStreamInfo sends the url and includeRelated=false', () async {
       await extractor.getStreamInfo('https://youtube.com/watch?v=x');
       await expectArgs('getStreamInfo', {
         'url': 'https://youtube.com/watch?v=x',
+        'includeRelated': false,
+      });
+    });
+
+    test('getStreamInfo sends includeRelated=true when requested', () async {
+      await extractor.getStreamInfo(
+        'https://youtube.com/watch?v=x',
+        includeRelated: true,
+      );
+      await expectArgs('getStreamInfo', {
+        'url': 'https://youtube.com/watch?v=x',
+        'includeRelated': true,
       });
     });
 

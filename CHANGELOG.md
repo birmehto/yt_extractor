@@ -1,3 +1,24 @@
+## 1.1.0
+
+* **Stream chapters/segments.** `StreamInfo.segments` exposes the
+  `StreamSegment` list (title, start time, URL, preview, channel name)
+  for streams that have chapters or song segments.
+* **Opt-in related streams.** `getStreamInfo` now accepts
+  `includeRelated: true`; `relatedStreams` is empty by default, which
+  avoids an extra network request per stream. Use `getRelatedStreams`
+  when you only need the rail.
+* **Automatic initialization.** `init()` is now optional — the first
+  extraction call initializes the native side automatically. `init()`
+  remains idempotent and can still be called early.
+* **Sliding session TTL.** Active pagination sessions no longer expire
+  while you keep paging through them.
+* **HTTP 404 mapping.** The native HTTP layer maps 404 responses to
+  `NotFoundException` instead of a generic extraction failure.
+* **Equatable value models.** All Dart models now extend `Equatable`,
+  replacing hand-written `==`/`hashCode` overrides.
+* Fixed an example-app crash when a full-width thumbnail used an
+  infinite cache size.
+
 ## 1.0.0
 
 * **Renamed the package to `yt_extractor`.** The Dart facade is now

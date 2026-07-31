@@ -7,6 +7,7 @@ import '../widgets/section_header.dart';
 import '../widgets/thumb_image.dart';
 import 'extractor.dart';
 import 'format.dart';
+import 'log.dart';
 
 /// A detail screen for a channel or playlist: header, description and the
 /// first page of content with "load more".
@@ -45,22 +46,33 @@ class _EntityScreenState extends State<EntityScreen> {
     });
     try {
       if (_isChannel) {
+        Log.info('EntityScreen', 'loading channel ${widget.item.url}');
         final channel = await extractor.getChannel(widget.item.url);
         _channel = channel;
         _tabs = channel.tabs;
         _items = channel.items;
         _sessionId = channel.sessionId;
         _hasNext = channel.hasNext;
+        Log.info(
+          'EntityScreen',
+          'channel "${channel.name}" — ${channel.items.length} items',
+        );
       } else {
+        Log.info('EntityScreen', 'loading playlist ${widget.item.url}');
         final playlist = await extractor.getPlaylist(widget.item.url);
         _playlist = playlist;
         _items = playlist.items;
         _sessionId = playlist.sessionId;
         _hasNext = playlist.hasNext;
+        Log.info(
+          'EntityScreen',
+          'playlist "${playlist.name}" — ${playlist.items.length} items',
+        );
       }
       if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
+      Log.error('EntityScreen', 'load failed', e);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -73,6 +85,7 @@ class _EntityScreenState extends State<EntityScreen> {
     if (_loadingMore || !_hasNext || _sessionId.isEmpty) return;
     setState(() => _loadingMore = true);
     try {
+      Log.debug('EntityScreen', 'loading more');
       final next = await extractor.loadMore(_sessionId);
       if (!mounted) return;
       setState(() {
@@ -82,6 +95,7 @@ class _EntityScreenState extends State<EntityScreen> {
         _loadingMore = false;
       });
     } catch (e) {
+      Log.error('EntityScreen', 'load more failed', e);
       if (!mounted) return;
       setState(() {
         _loadingMore = false;
@@ -299,7 +313,12 @@ class _ResultListScreenState extends State<ResultListScreen> {
     }
     setState(() => _loadingMore = true);
     try {
+      Log.debug('ResultListScreen', 'loading more for ${widget.title}');
       final next = await loadMore(_sessionId);
+      Log.debug(
+        'ResultListScreen',
+        'appended ${next.items.length} items (hasNext=${next.hasNext})',
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(next.items);
@@ -308,6 +327,7 @@ class _ResultListScreenState extends State<ResultListScreen> {
         _loadingMore = false;
       });
     } catch (e) {
+      Log.error('ResultListScreen', 'load more failed', e);
       if (!mounted) return;
       setState(() => _loadingMore = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));

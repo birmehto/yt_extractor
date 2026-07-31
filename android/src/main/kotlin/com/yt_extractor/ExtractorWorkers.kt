@@ -37,7 +37,7 @@ internal object ExtractorWorkers {
 
     // ------------------------------------------------------------- stream info
 
-    fun streamInfo(url: String): Map<String, Any?> {
+    fun streamInfo(url: String, includeRelated: Boolean = false): Map<String, Any?> {
         val extractor = serviceFor(url).getStreamExtractor(url)
         extractor.fetchPage()
         return mapOf(
@@ -69,9 +69,14 @@ internal object ExtractorWorkers {
             "textualUploadDate" to safeString { extractor.textualUploadDate },
             "ageLimit" to safeInt { extractor.ageLimit },
             "metaInfo" to safeList { extractor.metaInfo.map { ExtractorSerializers.metaInfo(it) } },
-            "relatedStreams" to safeList {
-                extractor.relatedItems?.items?.map { ExtractorSerializers.infoItem(it) }
-                    ?: emptyList()
+            "segments" to safeList { extractor.streamSegments.map { ExtractorSerializers.streamSegment(it) } },
+            "relatedStreams" to if (includeRelated) {
+                safeList {
+                    extractor.relatedItems?.items?.map { ExtractorSerializers.infoItem(it) }
+                        ?: emptyList()
+                }
+            } else {
+                emptyList()
             }
         )
     }

@@ -3,11 +3,14 @@ import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:yt_extractor/yt_extractor.dart';
 
+import '../widgets/audio_player_widget.dart';
 import '../widgets/result_tile.dart';
 import '../widgets/section_header.dart';
 import '../widgets/thumb_image.dart';
+import '../widgets/video_player_widget.dart';
 import 'extractor.dart';
 import 'format.dart';
+import 'log.dart';
 
 /// Shows full metadata for a stream, its audio/video streams with playback
 /// controls, and the related-videos rail.
@@ -32,10 +35,13 @@ class _StreamScreenState extends State<StreamScreen> {
   late final AudioPlayer _player;
   String? _playingUrl;
   bool _isPlaying = false;
+  String? _videoUrl;
+  String? _videoName;
 
   @override
   void initState() {
     super.initState();
+    Log.debug('StreamScreen', 'opened ${widget.url}');
     _player = AudioPlayer();
     _player.playerStateStream.listen((state) {
       if (!mounted) return;
@@ -49,6 +55,7 @@ class _StreamScreenState extends State<StreamScreen> {
 
   @override
   void dispose() {
+    Log.debug('StreamScreen', 'dispose');
     _player.dispose();
     super.dispose();
   }
@@ -59,13 +66,23 @@ class _StreamScreenState extends State<StreamScreen> {
       _error = null;
     });
     try {
-      final info = await extractor.getStreamInfo(widget.url);
+      Log.info('StreamScreen', 'loading stream info for ${widget.url}');
+      final info = await extractor.getStreamInfo(
+        widget.url,
+        includeRelated: true,
+      );
+      Log.info(
+        'StreamScreen',
+        'loaded "${info.name}" (${info.audioStreams.length} audio, '
+            '${info.videoStreams.length} video streams, ${info.segments.length} segments)',
+      );
       if (!mounted) return;
       setState(() {
         _info = info;
         _loading = false;
       });
     } catch (e) {
+      Log.error('StreamScreen', 'load stream info failed', e);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -76,13 +93,16 @@ class _StreamScreenState extends State<StreamScreen> {
 
   Future<void> _loadRelated() async {
     try {
+      Log.debug('StreamScreen', 'loading related streams');
       final related = await extractor.getRelatedStreams(widget.url);
+      Log.info('StreamScreen', 'loaded ${related.length} related streams');
       if (!mounted) return;
       setState(() {
         _related = related;
         _relatedLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      Log.error('StreamScreen', 'load related failed', e);
       if (!mounted) return;
       setState(() => _relatedLoading = false);
     }
@@ -92,16 +112,23 @@ class _StreamScreenState extends State<StreamScreen> {
     try {
       if (_playingUrl == stream.url) {
         if (_isPlaying) {
+          Log.debug('StreamScreen', 'pausing audio ${stream.quality}');
           await _player.pause();
         } else {
           await _player.play();
         }
         return;
       }
+      Log.info(
+        'StreamScreen',
+        'playing audio ${stream.quality} ${stream.codec ?? ''} '
+            '${stream.averageBitrate}kbps',
+      );
       _playingUrl = stream.url;
       await _player.setUrl(stream.url);
       await _player.play();
     } catch (e) {
+      Log.error('StreamScreen', 'audio playback failed', e);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -110,13 +137,36 @@ class _StreamScreenState extends State<StreamScreen> {
   }
 
   Future<void> _stopAudio() async {
+    Log.debug('StreamScreen', 'stopping audio');
     _playingUrl = null;
     _isPlaying = false;
     await _player.stop();
   }
 
-  Future<void> _openVideo(VideoStream stream) async {
-    final uri = Uri.parse(stream.url);
+  Future<void> _playVideo(VideoStream stream) async {
+    final label =
+        '${stream.resolution} ${stream.fps > 0 ? '${stream.fps}fps' : ''}'
+            .trim();
+    Log.info('StreamScreen', 'playing video inline $label');
+    await _stopAudio();
+    if (!mounted) return;
+    setState(() {
+      _videoUrl = stream.url;
+      _videoName = label;
+    });
+  }
+
+  Future<void> _stopVideo() async {
+    Log.debug('StreamScreen', 'stopping video');
+    if (!mounted) return;
+    setState(() {
+      _videoUrl = null;
+      _videoName = null;
+    });
+  }
+
+  Future<void> _openExternal(String url) async {
+    final uri = Uri.parse(url);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
       ScaffoldMessenger.of(
@@ -124,6 +174,8 @@ class _StreamScreenState extends State<StreamScreen> {
       ).showSnackBar(const SnackBar(content: Text('No external player found')));
     }
   }
+
+  Future<void> _openVideo(VideoStream stream) => _openExternal(stream.url);
 
   void _openRelated(SearchItem item) {
     Navigator.of(context).pushNamed(StreamScreen.route, arguments: item.url);
@@ -148,15 +200,70 @@ class _StreamScreenState extends State<StreamScreen> {
       );
     }
     final info = _info!;
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: _buildDetail(theme, info)),
+        const SliverToBoxAdapter(child: SectionHeader('Related')),
+        if (_relatedLoading)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          )
+        else
+          SliverList.builder(
+            itemCount: _related.length,
+            itemBuilder: (context, index) {
+              final item = _related[index];
+              return ResultTile(item: item, onTap: () => _openRelated(item));
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDetail(ThemeData theme, StreamInfo info) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ThumbImage(
-          url: info.thumbnailUrl,
-          width: double.infinity,
-          height: 200,
-          borderRadius: 0,
-        ),
+        if (_videoUrl != null) ...[
+          Container(
+            color: Colors.black,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                const Icon(Icons.videocam, color: Colors.white70, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _videoName ?? 'Now playing',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Open externally',
+                  icon: const Icon(Icons.open_in_new, color: Colors.white70),
+                  onPressed: () => _openExternal(_videoUrl!),
+                ),
+                IconButton(
+                  tooltip: 'Stop video',
+                  icon: const Icon(Icons.close, color: Colors.white70),
+                  onPressed: _stopVideo,
+                ),
+              ],
+            ),
+          ),
+          VideoPlayerWidget(url: _videoUrl!),
+        ] else
+          ThumbImage(
+            url: info.thumbnailUrl,
+            width: double.infinity,
+            height: 200,
+            borderRadius: 0,
+          ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -200,25 +307,16 @@ class _StreamScreenState extends State<StreamScreen> {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
-              if (_playingUrl != null)
-                Row(
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () async {
-                        await _toggleAudio(info.bestAudioStream!);
-                        setState(() {});
-                      },
-                      icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
-                      label: Text(_isPlaying ? 'Pause' : 'Resume'),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      onPressed: _stopAudio,
-                      tooltip: 'Stop',
-                      icon: const Icon(Icons.stop),
-                    ),
-                  ],
+              if (_playingUrl != null) ...[
+                AudioPlayerWidget(
+                  player: _player,
+                  title: info.name,
+                  subtitle:
+                      '${_playingUrl == info.bestAudioStream?.url ? 'Best quality' : 'Audio stream'} • ${info.uploaderName}',
+                  onStop: _stopAudio,
                 ),
+                const SizedBox(height: 12),
+              ],
               if (info.bestAudioStream != null)
                 OutlinedButton.icon(
                   onPressed: () {
@@ -265,7 +363,9 @@ class _StreamScreenState extends State<StreamScreen> {
           for (final stream in info.videoStreams)
             ListTile(
               dense: true,
-              leading: const Icon(Icons.movie),
+              leading: Icon(
+                _videoUrl == stream.url ? Icons.smart_display : Icons.movie,
+              ),
               title: Text(
                 '${stream.resolution} ${stream.fps > 0 ? '${stream.fps}fps' : ''}'
                         ''
@@ -275,9 +375,11 @@ class _StreamScreenState extends State<StreamScreen> {
                 '${stream.format ?? ''}${stream.codec != null ? ' • ${stream.codec}' : ''}',
               ),
               trailing: IconButton(
+                tooltip: 'Open externally',
                 icon: const Icon(Icons.open_in_new),
                 onPressed: () => _openVideo(stream),
               ),
+              onTap: () => _playVideo(stream),
             ),
         ],
         if (info.description.isNotEmpty) ...[
@@ -287,15 +389,6 @@ class _StreamScreenState extends State<StreamScreen> {
             child: Text(info.description),
           ),
         ],
-        const SectionHeader('Related'),
-        if (_relatedLoading)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else
-          for (final item in _related)
-            ResultTile(item: item, onTap: () => _openRelated(item)),
       ],
     );
   }

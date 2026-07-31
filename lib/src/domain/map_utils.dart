@@ -9,16 +9,6 @@ library;
 Map<dynamic, dynamic> mapFrom(Object? value) =>
     value is Map ? Map<dynamic, dynamic>.from(value) : const {};
 
-/// Deep value equality for two lists.
-bool listEquals<T>(List<T> a, List<T> b) {
-  if (identical(a, b)) return true;
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 String asString(Object? value, [String fallback = '']) =>
     value is String ? value : fallback;
 
@@ -59,8 +49,9 @@ T enumFromName<T extends Enum>(
     '',
   );
   for (final value in values) {
-    if (value.name.toLowerCase().replaceAll('_', '') == normalized)
+    if (value.name.toLowerCase().replaceAll('_', '') == normalized) {
       return value;
+    }
   }
   return fallback;
 }

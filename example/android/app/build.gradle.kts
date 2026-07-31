@@ -33,6 +33,22 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Strip duplicate META-INF entries and proto files pulled in by the
+    // plugin's transitive dependencies (okhttp, coroutines, NewPipe
+    // Extractor, …) so resource merging never fails.
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/INDEX.LIST"
+            excludes += "META-INF/io.netty.versions.properties"
+            excludes += "META-INF/DEPENDENCIES"
+            excludes += "META-INF/LICENSE*"
+            excludes += "META-INF/NOTICE*"
+            excludes += "*.proto"
+            excludes += "module-info.class"
+        }
+    }
 }
 
 kotlin {

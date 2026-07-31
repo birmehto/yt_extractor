@@ -1,8 +1,9 @@
+import 'package:equatable/equatable.dart';
 import '../map_utils.dart';
 
 /// A metadata block shown on a stream page (e.g. "This video has a
 /// Creative Commons license").
-class MetaInfo {
+class MetaInfo extends Equatable {
   const MetaInfo({
     this.title = '',
     this.content = '',
@@ -23,21 +24,7 @@ class MetaInfo {
   );
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MetaInfo &&
-          other.title == title &&
-          other.content == content &&
-          listEquals(other.urls, urls) &&
-          listEquals(other.urlTexts, urlTexts);
-
-  @override
-  int get hashCode => Object.hash(
-    title,
-    content,
-    Object.hashAll(urls),
-    Object.hashAll(urlTexts),
-  );
+  List<Object?> get props => [title, content, urls, urlTexts];
 
   @override
   String toString() => 'MetaInfo(title: $title, content: $content)';

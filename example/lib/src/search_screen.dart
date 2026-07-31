@@ -3,6 +3,7 @@ import 'package:yt_extractor/yt_extractor.dart';
 
 import '../widgets/result_tile.dart';
 import 'extractor.dart';
+import 'log.dart';
 import 'result_screen.dart';
 import 'stream_screen.dart';
 
@@ -30,6 +31,7 @@ const Map<SearchFilter, String> _filterLabels = {
 };
 
 class _SearchScreenState extends State<SearchScreen> {
+  static final List<SearchFilter> _filters = _filterLabels.keys.toList();
   late final TextEditingController _controller;
   SearchFilter _filter = SearchFilter.all;
 
@@ -62,6 +64,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final query = _controller.text.trim();
     if (query.isEmpty) return;
     FocusScope.of(context).unfocus();
+    Log.info('SearchScreen', 'searching "$query" filter=${_filter.name}');
     setState(() {
       _loading = true;
       _error = null;
@@ -70,6 +73,11 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     try {
       final results = await extractor.search(query, filter: _filter);
+      Log.info(
+        'SearchScreen',
+        'got ${results.items.length} results '
+            '(hasNext=${results.hasNext})',
+      );
       _loadSuggestions(query);
       if (!mounted) return;
       setState(() {
@@ -79,6 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
         _loading = false;
       });
     } catch (e) {
+      Log.error('SearchScreen', 'search failed', e);
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -90,9 +99,11 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _loadSuggestions(String query) async {
     try {
       final suggestions = await extractor.getSuggestions(query);
+      Log.debug('SearchScreen', 'got ${suggestions.length} suggestions');
       if (!mounted) return;
       setState(() => _suggestions = suggestions);
-    } catch (_) {
+    } catch (e) {
+      Log.debug('SearchScreen', 'suggestions unavailable: $e');
       // Suggestions are best-effort; ignore failures.
     }
   }
@@ -108,7 +119,12 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_loadingMore || !_hasNext || _sessionId.isEmpty) return;
     setState(() => _loadingMore = true);
     try {
+      Log.debug('SearchScreen', 'loading more');
       final next = await extractor.loadMore(_sessionId);
+      Log.debug(
+        'SearchScreen',
+        'appended ${next.items.length} items (hasNext=${next.hasNext})',
+      );
       if (!mounted) return;
       setState(() {
         _items = [..._items, ...next.items];
@@ -117,6 +133,7 @@ class _SearchScreenState extends State<SearchScreen> {
         _loadingMore = false;
       });
     } catch (e) {
+      Log.error('SearchScreen', 'load more failed', e);
       if (!mounted) return;
       setState(() => _loadingMore = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
@@ -166,10 +183,10 @@ class _SearchScreenState extends State<SearchScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              itemCount: _filterLabels.length,
+              itemCount: _filters.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final filter = _filterLabels.keys.elementAt(index);
+                final filter = _filters[index];
                 return ChoiceChip(
                   label: Text(_filterLabels[filter]!),
                   selected: _filter == filter,

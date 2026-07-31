@@ -40,12 +40,14 @@ dependencies {
 
 ```yaml
 dependencies:
-  yt_extractor: ^1.0.0
+  yt_extractor: ^1.1.0
 ```
 
 ## Initialize
 
-Create one long-lived `YtExtractor` and call `init()` before anything else.
+Create one long-lived `YtExtractor`. Calling `init()` is **optional** —
+the first extraction call initializes the native side automatically.
+Call it early if you want initialization on your own schedule. Either way
 `init()` is idempotent.
 
 ```dart
@@ -55,6 +57,8 @@ final extractor = YtExtractor();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Optional — auto-init happens on the first extraction call.
   await extractor.init();
 
   final info = await extractor.getStreamInfo(
@@ -74,7 +78,18 @@ final info = await extractor.getStreamInfo(url);
 info.bestAudioStream?.url;    // highest-bitrate audio
 info.bestVideoStream?.url;    // highest-resolution video
 info.thumbnails;              // List<YtImage>
-info.relatedStreams;          // List<SearchItem>
+info.segments;                // List<StreamSegment> — chapters/segments
+
+// Related streams are opt-in to keep the payload lean; they cost an
+// extra network request.
+final infoWithRelated = await extractor.getStreamInfo(
+  url,
+  includeRelated: true,
+);
+infoWithRelated.relatedStreams; // List<SearchItem>
+
+// Or fetch the rail separately when you only need that.
+final related = await extractor.getRelatedStreams(url);
 ```
 
 Media URLs are signed and expire (~6 hours) — re-extract rather than cache.

@@ -15,7 +15,9 @@ void main() {
   test('init + services round-trip', () async {
     await extractor.init();
 
-    final service = await extractor.getServiceByUrl('https://youtube.com/watch?v=dQw4w9WgXcQ');
+    final service = await extractor.getServiceByUrl(
+      'https://youtube.com/watch?v=dQw4w9WgXcQ',
+    );
     expect(service.id, greaterThanOrEqualTo(0));
     expect(service.name, isNotEmpty);
 
@@ -42,13 +44,17 @@ void main() {
   test('stream info round-trip', () async {
     await extractor.init();
 
-    final info = await extractor.getStreamInfo('https://youtube.com/watch?v=dQw4w9WgXcQ');
+    final info = await extractor.getStreamInfo(
+      'https://youtube.com/watch?v=dQw4w9WgXcQ',
+    );
     expect(info.id, isNotEmpty);
     expect(info.streamType, isNot(StreamType.unknown));
     expect(info.audioStreams, isNotEmpty);
     expect(info.bestAudioStream, isNotNull);
 
-    final related = await extractor.getRelatedStreams('https://youtube.com/watch?v=dQw4w9WgXcQ');
+    final related = await extractor.getRelatedStreams(
+      'https://youtube.com/watch?v=dQw4w9WgXcQ',
+    );
     expect(related, isNotEmpty);
     expect(related.first.infoType, isNot(InfoType.unknown));
   });
