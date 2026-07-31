@@ -1,0 +1,14 @@
+site_name: yt_extractor
+site_description: A Flutter plugin wrapping the NewPipe Extractor — extract YouTube streams, audio, search, comments, channels, playlists and trending content without API keys.
+docs_dir: doc
+theme:
+  name: material
+markdown_extensions:
+  - admonition
+  - tables
+nav:
+  - Home: index.md
+  - Getting started: getting_started.md
+  - Models: models.md
+  - Errors: errors.md
+  - Limitations: limitations.md
