@@ -4,6 +4,7 @@ description: >-
   service) streams, audio, video, metadata, search, comments, channels,
   playlists and trending content — without any API keys.
 version: 1.0.0
+repository: https://github.com/birmehto/yt_extractor
 topics:
   - youtube
   - music
