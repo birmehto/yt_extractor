@@ -48,7 +48,7 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _controller = TextEditingController(text: widget.query);
     _scroll.addListener(_maybeLoadMore);
-    _search();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _search());
   }
 
   @override
