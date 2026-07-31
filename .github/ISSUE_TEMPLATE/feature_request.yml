@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest a new feature or improvement for yt_extractor
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting! Please keep requests focused and describe the
+        problem you are trying to solve.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this feature solve? Be specific about your use case.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the API or behavior you would like to see, with a short usage example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or alternative designs you already explored.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This is about the Dart API (lib/)
+        - label: This is about the native Android implementation (android/)
+        - label: This is about the example app or documentation

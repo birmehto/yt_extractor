@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a bug or unexpected behavior in yt_extractor
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report. Please search
+        existing issues first to avoid duplicates.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal code snippet and steps that trigger the bug.
+      placeholder: |
+        1. Instantiate YtExtractor
+        2. Call ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected instead.
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: The error message or wrong result you got. Paste the full stack trace if any.
+  - type: input
+    id: plugin-version
+    attributes:
+      label: yt_extractor version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: flutter-version
+    attributes:
+      label: Flutter/Dart version
+      description: Output of `flutter --version`
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / emulator
+      description: e.g. Pixel 7, Android 14
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Minor
+        - Major
+        - Critical
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I confirmed this is not a network/rate-limit issue with the upstream service
+        - label: I searched existing issues for a duplicate
