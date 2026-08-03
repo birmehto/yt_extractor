@@ -40,7 +40,7 @@ dependencies {
 
 ```yaml
 dependencies:
-  yt_extractor: ^1.1.0
+  yt_extractor: ^0.1.0
 ```
 
 ## Initialize

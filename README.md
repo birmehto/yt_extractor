@@ -47,7 +47,7 @@ dependency to your Dart `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  yt_extractor: ^1.1.0
+  yt_extractor: ^0.1.0
 ```
 
 Your `android/app/build.gradle.kts` needs JitPack and desugaring:
